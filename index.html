@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F3A93">
+<title>VidyaFee</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="lk"><div class="lb"><img src="icon.svg" width="72" height="72" alt=""><h2>VidyaFee</h2><p>Enter PIN to open</p><input id="pn" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button class="p" onclick="unlock()">Open</button><p id="pe" class="er"></p></div></div>
+<div id="top">
+<header><img src="icon.svg" width="42" height="42" alt=""><div><b>VidyaFee</b><small id="hs"></small></div></header>
+<nav id="nv">
+<button data-p="home" onclick="go('home')"><i>🏠</i>Home</button>
+<button data-p="bil" onclick="go('bil')"><i>🧾</i>New bill</button>
+<button data-p="stu" onclick="go('stu')"><i>🎓</i>Students</button>
+<button data-p="due" onclick="go('due')"><i>⏳</i>Dues</button>
+<button data-p="rep" onclick="go('rep')"><i>📊</i>Reports</button>
+<button data-p="set" onclick="go('set')"><i>⚙️</i>Settings</button>
+</nav>
+</div>
+<main id="v"></main>
+<script src="app.js"></script>
+</body></html>
