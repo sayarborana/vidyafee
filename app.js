@@ -53,16 +53,17 @@ if(!D.st.find(x=>x.id==cur.sid))cur.sid='';const s=D.st.find(x=>x.id==cur.sid);
 return `<div class="card"><label>Student</label><select onchange="cur.sid=this.value;go('bil')"><option value="">Select student</option>${D.st.map(x=>`<option value="${x.id}" ${x.id==cur.sid?'selected':''}>${E(x.name)} (${E(x.cls)}${x.sec?'-'+E(x.sec):''})</option>`).join('')}</select>
 ${s&&pend(s.id)>0?`<p style="margin:0 0 8px;color:var(--r);font-size:13px">Pending due: ${R(pend(s.id))}</p>`:''}<button class="lk" onclick="go('stu')">+ New student</button>
 <div class="two"><div><label>Fee type</label><select id="ty" onchange="af()">${D.cfg.types.map(t=>`<option>${E(t)}</option>`).join('')}</select></div><div><label>Amount (₹)</label><input id="am" type="number" inputmode="numeric" placeholder="0"></div></div>
-<button class="g" style="width:100%" onclick="addI()">+ Add fee</button>
+<button class="g" style="width:100%" onclick="addI()">+ Add fee</button><button class="lk" onclick="addAll()">Add all class fees</button>
 ${cur.items.map((i,k)=>`<div class="r"><span>${E(i.t)}</span><span>${R(i.a)} <button class="d" style="padding:2px 8px;margin:0" onclick="cur.items.splice(${k},1);go('bil')">✕</button></span></div>`).join('')}
 <div class="two"><div><label>Discount (₹)</label><input type="number" inputmode="numeric" placeholder="0" value="${cur.d||''}" oninput="cur.d=+this.value||0;sum()"></div><div><label>Paid now (₹)</label><input type="number" inputmode="numeric" placeholder="Blank = full" value="${cur.p??''}" oninput="cur.p=this.value;sum()"></div></div>
 <label>Payment mode</label><select onchange="cur.mode=this.value">${['Cash','UPI','Cheque'].map(m=>`<option ${m==cur.mode?'selected':''}>${m}</option>`).join('')}</select>
 <div class="sm" id="sm"></div><button class="p" onclick="saveB()">Save & make receipt</button></div>`}
+function addAll(){const s=D.st.find(x=>x.id==cur.sid);if(!s)return alert('Select a student first');const f=(D.cfg.fs||{})[s.cls]||{},k=D.cfg.types.filter(t=>f[t]>0);if(!k.length)return alert('First set fees for class '+s.cls+' in Settings > Fees by class');k.forEach(t=>{if(!cur.items.some(i=>i.t===t))cur.items.push({t,a:f[t]})});go('bil')}
 function af(){const s=D.st.find(x=>x.id==cur.sid),t=$('#ty'),a=$('#am');if(!s||!t||!a)return;const f=((D.cfg.fs||{})[s.cls]||{})[t.value];a.value=f||''}
 function calc(){const tot=cur.items.reduce((s,i)=>s+i.a,0),net=Math.max(0,tot-(cur.d||0)),paid=(cur.p===undefined||cur.p==='')?net:+cur.p;return{tot,net,paid}}
 function sum(){const c=calc(),e=$('#sm');if(e)e.innerHTML=`Total ${R(c.tot)}<br>After discount <b>${R(c.net)}</b><br>Paid ${R(c.paid)} · Due ${R(c.net-c.paid)}`}
 function addI(){if(!cur.sid)return alert('Select a student first');const a=+$('#am').value;if(!(a>0))return alert('Enter amount');cur.items.push({t:$('#ty').value,a});go('bil')}
-function nextNo(){D.seq=Math.max(D.seq||0,D.bl.length)+1;return D.cfg.pre+'/'+new Date().getFullYear()+'/'+String(D.seq).padStart(3,'0')}
+function nextNo(){const mx=Math.max(0,...D.bl.map(b=>+String(b.no).split('/').pop()||0));D.seq=Math.max(D.seq||0,D.bl.length,mx)+1;return D.cfg.pre+'/'+new Date().getFullYear()+'/'+String(D.seq).padStart(3,'0')}
 function saveB(){if(!cur.sid)return alert('Select a student first');const pa=+(($('#am')||{}).value);if(pa>0&&!cur.items.length)cur.items.push({t:$('#ty').value,a:pa});
 if(!cur.items.length)return alert('Add at least one fee');const c=calc();if(c.paid<0||c.paid>c.net)return alert('Paid amount is not valid');
 const id=Date.now(),no=nextNo();D.bl.push({id,no,date:today(),sid:cur.sid,items:cur.items,disc:cur.d||0,total:c.net,paid:c.paid,mode:cur.mode||'Cash'});
@@ -107,5 +108,6 @@ function chPin(){const a=$('#p0').value,b=$('#p1').value,c=$('#p2').value;if(D.c
 function bk(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='vidyafee-backup-'+today()+'.json';a.click()}
 function rs(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.st)||!Array.isArray(x.bl))throw 0;if(!confirm('Replace current data with backup?'))return;D={st:x.st,bl:x.bl,seq:x.seq,cfg:{...def,...x.cfg}};D.cfg.fs=D.cfg.fs||{};save();go('home')}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
 
+(function(){const seen={};let ch=0;D.bl.forEach(b=>{if(seen[b.no]){b.no=nextNo();ch=1}seen[b.no]=1});if(ch)save()})();
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
