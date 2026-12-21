@@ -37,7 +37,7 @@ if(!sessionStorage.vok){AU(0);$('#lk').style.display='flex';return}start()}final
 async function unlock(){if(await sha($('#pn').value+FB.me().uid)===localStorage[pk()]){sessionStorage.vok=1;$('#lk').style.display='none';start()}else $('#pe').textContent='Wrong PIN'}
 async function savePin(){const a=$('#c1').value,b=$('#c2').value;if(!/^\d{4,8}$/.test(a))return er('PIN must be 4 to 8 digits');if(a!==b)return er('PINs do not match');localStorage[pk()]=await sha(a+FB.me().uid);sessionStorage.vok=1;boot()}
 const rr=()=>{if(!U)return;const y=scrollY;render();scrollTo(0,y)};
-function start(){AU(0);$('#lk').style.display='none';document.querySelector('[data-p=rep]').style.display=own()?'':'none';if(unsub.length)return render();
+function start(){AU(0);$('#lk').style.display='none';if(unsub.length)return render();
 unsub=[FB.watch('st',l=>{D.st=l.sort((a,b)=>a.id-b.id);rr()}),FB.watch('bl',l=>{D.bl=l.sort((a,b)=>a.id-b.id);rr()}),FB.watchDoc('meta','cfg',c=>{D.cfg={...def,...c};D.cfg.fs=D.cfg.fs||{};if(!c&&own())saveCfg();rr()})];render()}
 async function logout(){if(!confirm('Logout from this phone?'))return;const k=FB.me()&&pk();await FB.out();if(k)localStorage.removeItem(k);sessionStorage.clear();location.reload()}
 $('#pn').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
@@ -45,8 +45,8 @@ $('#pn').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 function go(p,a){pg=p;arg=a;render()}
 function render(){if(pg==='rep'&&!own())pg='home';
 $('#hs').textContent=D.cfg.school+', '+D.cfg.addr.split(',')[0];
-$('#v').innerHTML=({home,all,stu,bil,rc,due,rep,set,hist})[pg](arg);
-const nav={rc:'bil',hist:'stu',all:'home'}[pg]||pg;
+$('#v').innerHTML=({home,all,stu,bil,rc,due,rep,set,hist,more})[pg](arg);
+const nav={rc:'bil',hist:'stu',all:'home',rep:'more',set:'more'}[pg]||pg;
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===nav));
 if(pg==='bil')af();if(pg==='set'&&own())loadStaff();scrollTo(0,0)}
 
@@ -114,6 +114,7 @@ async function collect(id){const p=pend(id),a=+prompt('Amount received (max '+p+
 const bid=Date.now();let b;try{b={id:bid,no:await nextNo(),date:today(),sid:id,items:[{t:'Previous due payment',a}],disc:0,total:a,paid:a,mode:'Cash',pay:true,by:U.name};await FB.set('bl',bid,b)}catch(x){return fx(x)}
 if(!D.bl.find(x=>x.id==bid))D.bl.push(b);go('rc',bid)}
 
+function more(){return `<div class="hd" style="margin-top:0"><h3>More</h3></div><div class="card" style="padding:4px">${own()?`<div class="r mi" style="border:0;box-shadow:none" onclick="go('rep')"><span>Reports</span><b>›</b></div>`:''}<div class="r mi" style="border:0;box-shadow:none;margin:0" onclick="go('set')"><span>Settings</span><b>›</b></div></div>`}
 function rep(){const l=D.bl.filter(b=>b.date>=S.f&&b.date<=S.t),by=k=>l.reduce((o,b)=>{const x=k(b);o[x]=(o[x]||0)+b.paid;return o},{});
 const row=o=>Object.entries(o).map(([k,v])=>`<div class="r"><span>${E(k)}</span><b>${R(v)}</b></div>`).join('')||'<p class="em">No data</p>';
 return `<div class="two"><div><label>From</label><input type="date" value="${S.f}" onchange="S.f=this.value;go('rep')"></div><div><label>To</label><input type="date" value="${S.t}" onchange="S.t=this.value;go('rep')"></div></div>
