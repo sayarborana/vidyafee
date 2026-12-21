@@ -8,11 +8,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<div id="lk"><div class="lb"><img src="icon.svg" width="72" height="72" alt=""><h2>VidyaFee</h2><p>Enter PIN to open</p><input id="pn" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button class="p" onclick="unlock()">Open</button><p id="pe" class="er"></p></div></div>
+<div id="au"><div class="lb"><h2>Loading…</h2></div></div>
+<div id="lk" style="display:none"><div class="lb"><img src="icon.svg" width="72" height="72" alt=""><h2>VidyaFee</h2><p>Enter PIN to open</p><input id="pn" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button class="p" onclick="unlock()">Open</button><p id="pe" class="er"></p><a onclick="logout()">Forgot PIN? Login again</a></div></div>
 <div id="top">
 <header><img src="icon.svg" width="38" height="38" alt=""><div><b>VidyaFee</b><small id="hs"></small></div></header>
 <nav id="nv"><button data-p="home" onclick="go('home')">Home</button><button data-p="bil" onclick="go('bil')">New bill</button><button data-p="stu" onclick="go('stu')">Students</button><button data-p="due" onclick="go('due')">Dues</button><button data-p="rep" onclick="go('rep')">Reports</button><button data-p="set" onclick="go('set')">Settings</button></nav>
 </div>
 <main id="v"></main>
+<script type="module" src="fb.js"></script>
 <script src="app.js"></script>
 </body></html>
